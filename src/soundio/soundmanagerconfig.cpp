@@ -122,6 +122,24 @@ bool SoundManagerConfig::readFromDisk() {
         QDomNodeList inElements(devElement.elementsByTagName(xmlElementInput));
 
         if (devicesMatchingByName == 0) {
+            // //  Store config for unavailable devices (unplugged controllers)
+            qDebug() << "SoundManagerConfig: Device not currently available:"
+                     << deviceIdFromFile.name << "- storing for later restoration";
+
+            for (int j = 0; j < outElements.count(); ++j) {
+                QDomElement outElement(outElements.at(j).toElement());
+                if (outElement.isNull()) continue;
+                AudioOutput out(AudioOutput::fromXML(outElement));
+                if (out.getType() == AudioPathType::Invalid) continue;
+                m_storedOutputs.insert(deviceIdFromFile, out);
+            }
+            for (int j = 0; j < inElements.count(); ++j) {
+                QDomElement inElement(inElements.at(j).toElement());
+                if (inElement.isNull()) continue;
+                AudioInput in(AudioInput::fromXML(inElement));
+                if (in.getType() == AudioPathType::Invalid) continue;
+                m_storedInputs.insert(deviceIdFromFile, in);
+            }
             continue;
         } else if (devicesMatchingByName == 1) {
             // There is only one device with this name, so it is unambiguous
@@ -266,6 +284,24 @@ bool SoundManagerConfig::writeToDisk() const {
     file.write(doc.toString().toUtf8());
     file.close();
     return true;
+}
+
+// //  Restore configuration when device becomes available again
+void SoundManagerConfig::restoreDeviceConfig(const SoundDeviceId& deviceId) {
+    // Check if we have stored config for this device
+    auto outputRange = m_storedOutputs.equal_range(deviceId);
+    for (auto it = outputRange.first; it != outputRange.second; ++it) {
+        addOutput(deviceId, it.value());
+    }
+
+    auto inputRange = m_storedInputs.equal_range(deviceId);
+    for (auto it = inputRange.first; it != inputRange.second; ++it) {
+        addInput(deviceId, it.value());
+    }
+
+    // Remove from stored after restoration
+    m_storedOutputs.remove(deviceId);
+    m_storedInputs.remove(deviceId);
 }
 
 QString SoundManagerConfig::getAPI() const {

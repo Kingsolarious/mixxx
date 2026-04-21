@@ -96,6 +96,10 @@ class SoundManagerConfig {
     bool hasExternalRecordBroadcast();
     void loadDefaults(SoundManager* soundManager, unsigned int flags);
 
+    // //  Device configuration restoration for unplugged controllers
+    void restoreDeviceConfig(const SoundDeviceId& deviceId);
+    void clearStoredConfig() { m_storedOutputs.clear(); m_storedInputs.clear(); }
+
   private:
     QFileInfo m_configFile;
     QString m_api;
@@ -112,6 +116,12 @@ class SoundManagerConfig {
     bool m_forceNetworkClock;
     QMultiHash<SoundDeviceId, AudioOutput> m_outputs;
     QMultiHash<SoundDeviceId, AudioInput> m_inputs;
+
+    // //  Store configuration for temporarily unavailable devices
+    // This persists output settings when controller is unplugged
+    QMultiHash<SoundDeviceId, AudioOutput> m_storedOutputs;
+    QMultiHash<SoundDeviceId, AudioInput> m_storedInputs;
+
     int m_iNumMicInputs;
     bool m_bExternalRecordBroadcastConnected;
     SoundManager* m_pSoundManager;
