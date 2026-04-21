@@ -445,7 +445,15 @@ void BaseSqlTableModel::setSort(int column, Qt::SortOrder order) {
             column >= trackSourceColumnCount + m_tableColumns.size() - 1) {
         // -1 because id column is in both tables
         qWarning() << "BaseSqlTableModel::setSort invalid column:" << column;
-        return;
+
+        // //  Fix disappearing tracks when sorting on unavailable column
+        // Instead of silently failing, fall back to ID sort
+        qDebug() << "Sort column" << column << "not available, falling back to default sort";
+        column = fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ID);
+        if (column < 0) {
+            column = 0;  // Absolute fallback
+        }
+        // Continue with the fallback column instead of returning
     }
 
     // There's no item to sort already, load from Settings last sort
