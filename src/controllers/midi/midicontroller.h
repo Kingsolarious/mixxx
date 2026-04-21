@@ -116,6 +116,9 @@ class MidiController : public Controller {
     void createOutputHandlers();
     void updateAllOutputs();
     void destroyOutputHandlers();
+    
+    // //  Sync controller knobs with Mixxx state on connect
+    void syncControllerKnobs();
 
     QHash<uint16_t, MidiInputMapping> m_temporaryInputMappings;
     QList<MidiOutputHandler*> m_outputs;

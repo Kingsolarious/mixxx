@@ -113,6 +113,9 @@ bool MidiController::applyMapping(const QString& resourcePath) {
         }
         createOutputHandlers();
         updateAllOutputs();
+        
+        // //  Sync controller knobs with Mixxx state on connect
+        syncControllerKnobs();
     }
     return result;
 }
@@ -209,6 +212,54 @@ void MidiController::updateAllOutputs() {
     foreach (MidiOutputHandler* pOutput, m_outputs) {
         pOutput->update();
     }
+}
+
+// //  Send current Mixxx control values to controller on connect
+// This syncs physical knob positions with Mixxx's internal state
+void MidiController::syncControllerKnobs() {
+    if (!m_pMapping) {
+        return;
+    }
+    
+    qCDebug(m_logBase) << "//  Syncing controller knobs with Mixxx state...";
+    
+    // Get all input mappings (knobs, faders, buttons)
+    for (const auto& inputMapping : m_pMapping->getInputMappings()) {
+        std::visit(
+            MidiUtils::overloaded{
+                [this, &inputMapping](const ConfigKey& controlKey) {
+                    // Get the current value of the Mixxx control
+                    ControlObject* pControl = ControlObject::getControl(controlKey);
+                    if (pControl) {
+                        double value = pControl->get();
+                        
+                        // Convert to MIDI value (0-127)
+                        int midiValue = static_cast<int>(value * 127.0);
+                        midiValue = std::max(0, std::min(127, midiValue));
+                        
+                        // Send CC message to controller
+                        unsigned char status = inputMapping.key.status;
+                        unsigned char control = inputMapping.key.control;
+                        
+                        // Only send for CC messages (not notes)
+                        if ((status & 0xF0) == 0xB0) {  // CC message
+                            qCDebug(m_logOutput) 
+                                << QString("//  Syncing knob %1 %2 = %3 (MIDI %4)")
+                                   .arg(controlKey.group, controlKey.item)
+                                   .arg(value).arg(midiValue);
+                            sendShortMsg(status, control, static_cast<unsigned char>(midiValue));
+                        }
+                    }
+                },
+                [](const std::shared_ptr<QJSValue>&) {
+                    // JS handlers can't be synced
+                }
+            },
+            inputMapping.control
+        );
+    }
+    
+    qCDebug(m_logBase) << "//  Controller knob sync complete";
 }
 
 void MidiController::destroyOutputHandlers() {
