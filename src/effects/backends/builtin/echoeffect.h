@@ -74,5 +74,9 @@ class EchoEffect : public EffectProcessorImpl<EchoGroupState> {
     EngineEffectParameterPointer m_pQuantizeParameter;
     EngineEffectParameterPointer m_pTripletParameter;
 
+    // Mixxx Upgrades: Pioneer-style BeatFX timing divisions
+    EngineEffectParameterPointer m_pBeatDivisionsParameter;
+    EngineEffectParameterPointer m_pBeatSyncParameter;
+
     DISALLOW_COPY_AND_ASSIGN(EchoEffect);
 };

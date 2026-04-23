@@ -146,14 +146,7 @@ QList<StemInfo> StemInfoImporter::importStemInfos(
         return {};
     }
 
-    QByteArray manifest = file.read(manifestSize);
-    // Though most MP4 atoms are usually not null-terminated, it looks like the
-    // STEM sometime is, resulting in extra null character(s) preventing JSON
-    // deserialization
-    while (manifest.endsWith('\0')) {
-        manifest.chop(1);
-    }
-    auto jsonData = QJsonDocument::fromJson(manifest);
+    auto jsonData = QJsonDocument::fromJson(file.read(manifestSize));
     VERIFY_OR_DEBUG_ASSERT(jsonData.isObject()) {
         kLogger.warning()
                 << "Failed to extract the manifest data"

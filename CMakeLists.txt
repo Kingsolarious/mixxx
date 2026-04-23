@@ -3200,53 +3200,38 @@ target_link_libraries(mixxx-lib PRIVATE Chromaprint::Chromaprint)
 find_package(SQLite3)
 # For LOCALECOMPARE we call directly sqlite functions to the database opened by
 # Qt. It only works without crashing when Mixxx links to the same sqlite
-# library as Qt. On vcpkg builds, the custom FindSQLite3.cmake wrapper ensures
-# that both Qt and Mixxx resolve to the same vcpkg-provided SQLite library.
+# library as Qt.
+# This is difficult on macOS where system the SQLite can be installed and linked
+# dynamically from various locations. There is no issue in case of static
+# linking which would result in a duplicate symbol error.
+if(NOT SQLite3_FOUND)
+  set(LOCALECOMPARE_DEFAULT OFF)
+else()
+  is_static_library(SQLite3_IS_STATIC SQLite::SQLite3)
+  if(SQLite3_IS_STATIC OR NOT APPLE)
+    set(LOCALECOMPARE_DEFAULT ON)
+  else()
+    set(LOCALECOMPARE_DEFAULT OFF)
+  endif()
+endif()
 cmake_dependent_option(
   LOCALECOMPARE
   "Locale Aware Compare support for SQLite"
   ON
-  "SQLite3_FOUND"
+  "LOCALECOMPARE_DEFAULT"
   OFF
 )
 if(LOCALECOMPARE)
-  target_compile_definitions(mixxx-lib PUBLIC __SQLITE3__)
-  if(
-    NOT VCPKG_TARGET_TRIPLET MATCHES "-release$"
-    AND TARGET unofficial::sqlite3::sqlite3
-  )
-    get_target_property(
-      _sqlite3_location
-      unofficial::sqlite3::sqlite3
-      IMPORTED_IMPLIB_RELEASE
+  if(NOT SQLite3_FOUND)
+    message(
+      FATAL_ERROR
+      "Locale Aware Compare for SQLite requires libsqlite and its development headers."
     )
-    if(NOT _sqlite3_location)
-      get_target_property(
-        _sqlite3_location
-        unofficial::sqlite3::sqlite3
-        IMPORTED_IMPLIB
-      )
-    endif()
-    if(_sqlite3_location)
-      message(STATUS "Forcing link to SQLite3 library: ${_sqlite3_location}")
-      target_link_libraries(mixxx-lib PRIVATE "${_sqlite3_location}")
-    else()
-      # Fallback: try to find sqlite3.lib manually
-      message(
-        WARNING
-        "Could not find SQLite3 import library, looking for sqlite3.lib"
-      )
-      find_library(SQLITE3_LIB sqlite3)
-      if(SQLITE3_LIB)
-        target_link_libraries(mixxx-lib PRIVATE ${SQLITE3_LIB})
-      endif()
-    endif()
-  else()
-    target_link_libraries(mixxx-lib PRIVATE SQLite::SQLite3)
   endif()
-elseif(SQLite3_FOUND)
-  # When LOCALECOMPARE is OFF (manually set) but SQLite3 is found (static Qt builds),
-  # we still need to link SQLite3 unconditionally
+  target_compile_definitions(mixxx-lib PUBLIC __SQLITE3__)
+  target_link_libraries(mixxx-lib PRIVATE SQLite::SQLite3)
+elseif(SQLite3_IS_STATIC)
+  # in the static case we need to link SQLite3 uncoditionally
   target_link_libraries(mixxx-lib PRIVATE SQLite::SQLite3)
 endif()
 
@@ -3267,7 +3252,9 @@ if(ENGINEPRIME)
     message(STATUS "STATIC link existing system installation of libdjinterop")
     target_link_libraries(mixxx-lib PUBLIC DjInterop::DjInterop)
   else()
-    if(NOT SQLite3_FOUND)
+    # On MacOS, Mixxx does not use system SQLite, so we will use libdjinterop's
+    # embedded SQLite in such a case.
+    if(APPLE AND NOT SQLite3_IS_STATIC)
       message(
         STATUS
         "Building libdjinterop sources (with embedded SQLite) fetched from GitHub"
@@ -3323,12 +3310,10 @@ if(ENGINEPRIME)
       INSTALL_DIR ${DJINTEROP_INSTALL_DIR}
       LIST_SEPARATOR "|"
       CMAKE_ARGS
-        -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON
-        -DCMAKE_SKIP_INSTALL_ALL_DEPENDENCY=ON
+        -DBUILD_SHARED_LIBS=OFF -DCMAKE_SKIP_INSTALL_ALL_DEPENDENCY=ON
         -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
         -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
         -DCMAKE_PREFIX_PATH=${PIPE_DELIMITED_CMAKE_PREFIX_PATH}
-        -DCMAKE_FIND_ROOT_PATH=${PIPE_DELIMITED_CMAKE_PREFIX_PATH}
         -DCMAKE_INSTALL_LIBDIR:PATH=lib
         -DCMAKE_MODULE_PATH:PATH=${CMAKE_MODULE_PATH}
         -$<IF:$<BOOL:${CMAKE_TOOLCHAIN_FILE}>,D,U>CMAKE_TOOLCHAIN_FILE:PATH=${CMAKE_TOOLCHAIN_FILE}

@@ -30,7 +30,7 @@ class EngineEffect final : public EffectsRequestHandler {
     ~EngineEffect();
 
     /// Called from the main thread to make sure that the channel already has states
-    void initializeInputChannel(ChannelHandle inputChannel);
+    void initalizeInputChannel(ChannelHandle inputChannel);
 
     /// Called in audio thread
     bool processEffectsRequest(

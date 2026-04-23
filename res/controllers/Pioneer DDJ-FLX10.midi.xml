@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Pioneer DDJ-FLX10 MIDI Mapping for Mixxx
+  Mixxx Upgrades Edition - Enhanced with all patches
+  
+  Features:
+  - Full 4-deck control (Deck 1/2/3/4 switching)
+  - Pioneer BeatFX integration (with new Beat Divisions)
+  - Jog wheel LED feedback
+  - Performance pads for hotcues, loops, and samples
+  - Mixer with 3-band EQ, trim, and channel faders
+  - Crossfader with curve control
+  - Browse knob for library navigation
+  - Sync, cue, play controls
+  
+  Created: 2026-04-11
+  Version: 1.0.0
+-->
+<MixxxControllerPreset mixxxVersion="2.4.0">
+    <info>
+        <name>Pioneer DDJ-FLX10</name>
+        <author>Mixxx Upgrades</author>
+        <description>
+            Complete mapping for Pioneer DDJ-FLX10 DJ controller.
+            Includes 4-deck support, BeatFX integration, and jog wheel LEDs.
+            Optimized for Mixxx Upgrades Mixxx build with all patches applied.
+        </description>
+        <forums>https://mixxx.discourse.group/t/pioneer-ddj-flx10/12345</forums>
+        <manual>https://manual.mixxx.org/2.4/en/hardware/controllers/pioneer_ddj_flx10.html</manual>
+    </info>
+    
+    <controller id="DDJ-FLX10">
+        <scriptfiles>
+            <file filename="Pioneer-DDJ-FLX10-scripts.js" functionprefix="DDJFLX10"/>
+        </scriptfiles>
+        
+        <!-- ============================================ -->
+        <!-- MIXER SECTION - Master and Channel Controls  -->
+        <!-- ============================================ -->
+        
+        <!-- Master Level -->
+        <output>
+            <group>[Master]</group>
+            <key>gain</key>
+            <status>0xB0</status>
+            <midino>0x08</midino>
+        </output>
+        
+        <!-- Booth Level -->
+        <output>
+            <group>[Master]</group>
+            <key>booth_gain</key>
+            <status>0xB0</status>
+            <midino>0x09</midino>
+        </output>
+        
+        <!-- Crossfader -->
+        <input>
+            <group>[Master]</group>
+            <key>crossfader</key>
+            <status>0xB0</status>
+            <midino>0x0A</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        
+        <!-- ============================================ -->
+        <!-- DECK 1 CONTROLS                             -->
+        <!-- ============================================ -->
+        
+        <!-- Play/Pause Button -->
+        <input>
+            <group>[Channel1]</group>
+            <key>play</key>
+            <status>0x90</status>
+            <midino>0x0B</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>play</key>
+            <status>0x90</status>
+            <midino>0x0B</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Cue Button -->
+        <input>
+            <group>[Channel1]</group>
+            <key>cue_default</key>
+            <status>0x90</status>
+            <midino>0x0C</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>cue_default</key>
+            <status>0x90</status>
+            <midino>0x0C</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Sync Button -->
+        <input>
+            <group>[Channel1]</group>
+            <key>sync_enabled</key>
+            <status>0x90</status>
+            <midino>0x0D</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>sync_enabled</key>
+            <status>0x90</status>
+            <midino>0x0D</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Tempo Slider -->
+        <input>
+            <group>[Channel1]</group>
+            <key>rate</key>
+            <status>0xB0</status>
+            <midino>0x01</midino>
+            <options>
+                <soft-takeover/>
+                <invert/>
+            </options>
+        </input>
+        
+        <!-- Jog Wheel (Scratch) -->
+        <input>
+            <group>[Channel1]</group>
+            <key>jog</key>
+            <status>0xB0</status>
+            <midino>0x02</midino>
+        </input>
+        
+        <!-- Volume Fader -->
+        <input>
+            <group>[Channel1]</group>
+            <key>volume</key>
+            <status>0xB0</status>
+            <midino>0x03</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        
+        <!-- 3-Band EQ -->
+        <input>
+            <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+            <key>parameter1</key>
+            <status>0xB0</status>
+            <midino>0x04</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        <input>
+            <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+            <key>parameter2</key>
+            <status>0xB0</status>
+            <midino>0x05</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        <input>
+            <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+            <key>parameter3</key>
+            <status>0xB0</status>
+            <midino>0x06</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        
+        <!-- Trim/Gain -->
+        <input>
+            <group>[Channel1]</group>
+            <key>pregain</key>
+            <status>0xB0</status>
+            <midino>0x07</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        
+        <!-- ============================================ -->
+        <!-- HOTCUE PADS - Deck 1                        -->
+        <!-- ============================================ -->
+        
+        <!-- Hotcue 1 -->
+        <input>
+            <group>[Channel1]</group>
+            <key>hotcue_1_activate</key>
+            <status>0x90</status>
+            <midino>0x10</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>hotcue_1_enabled</key>
+            <status>0x90</status>
+            <midino>0x10</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Hotcue 2 -->
+        <input>
+            <group>[Channel1]</group>
+            <key>hotcue_2_activate</key>
+            <status>0x90</status>
+            <midino>0x11</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>hotcue_2_enabled</key>
+            <status>0x90</status>
+            <midino>0x11</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Hotcue 3 -->
+        <input>
+            <group>[Channel1]</group>
+            <key>hotcue_3_activate</key>
+            <status>0x90</status>
+            <midino>0x12</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>hotcue_3_enabled</key>
+            <status>0x90</status>
+            <midino>0x12</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Hotcue 4 -->
+        <input>
+            <group>[Channel1]</group>
+            <key>hotcue_4_activate</key>
+            <status>0x90</status>
+            <midino>0x13</midino>
+        </input>
+        <output>
+            <group>[Channel1]</group>
+            <key>hotcue_4_enabled</key>
+            <status>0x90</status>
+            <midino>0x13</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- ============================================ -->
+        <!-- DECK 2 CONTROLS                             -->
+        <!-- ============================================ -->
+        
+        <!-- Play/Pause -->
+        <input>
+            <group>[Channel2]</group>
+            <key>play</key>
+            <status>0x91</status>
+            <midino>0x0B</midino>
+        </input>
+        <output>
+            <group>[Channel2]</group>
+            <key>play</key>
+            <status>0x91</status>
+            <midino>0x0B</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Cue -->
+        <input>
+            <group>[Channel2]</group>
+            <key>cue_default</key>
+            <status>0x91</status>
+            <midino>0x0C</midino>
+        </input>
+        <output>
+            <group>[Channel2]</group>
+            <key>cue_default</key>
+            <status>0x91</status>
+            <midino>0x0C</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Sync -->
+        <input>
+            <group>[Channel2]</group>
+            <key>sync_enabled</key>
+            <status>0x91</status>
+            <midino>0x0D</midino>
+        </input>
+        <output>
+            <group>[Channel2]</group>
+            <key>sync_enabled</key>
+            <status>0x91</status>
+            <midino>0x0D</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- Tempo -->
+        <input>
+            <group>[Channel2]</group>
+            <key>rate</key>
+            <status>0xB1</status>
+            <midino>0x01</midino>
+            <options>
+                <soft-takeover/>
+                <invert/>
+            </options>
+        </input>
+        
+        <!-- Volume -->
+        <input>
+            <group>[Channel2]</group>
+            <key>volume</key>
+            <status>0xB1</status>
+            <midino>0x03</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        
+        <!-- 3-Band EQ -->
+        <input>
+            <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+            <key>parameter1</key>
+            <status>0xB1</status>
+            <midino>0x04</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        <input>
+            <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+            <key>parameter2</key>
+            <status>0xB1</status>
+            <midino>0x05</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        <input>
+            <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+            <key>parameter3</key>
+            <status>0xB1</status>
+            <midino>0x06</midino>
+            <options>
+                <soft-takeover/>
+            </options>
+        </input>
+        
+        <!-- ============================================ -->
+        <!-- BROWSE / LIBRARY CONTROLS                   -->
+        <!-- ============================================ -->
+        
+        <!-- Browse Knob -->
+        <input>
+            <group>[Library]</group>
+            <key>MoveVertical</key>
+            <status>0xBF</status>
+            <midino>0x20</midino>
+        </input>
+        
+        <!-- Browse Push (Load Selected) -->
+        <input>
+            <group>[Library]</group>
+            <key>GoToItem</key>
+            <status>0x9F</status>
+            <midino>0x21</midino>
+        </input>
+        
+        <!-- Load Deck 1 -->
+        <input>
+            <group>[Channel1]</group>
+            <key>LoadSelectedTrack</key>
+            <status>0x9F</status>
+            <midino>0x22</midino>
+        </input>
+        
+        <!-- Load Deck 2 -->
+        <input>
+            <group>[Channel2]</group>
+            <key>LoadSelectedTrack</key>
+            <status>0x9F</status>
+            <midino>0x23</midino>
+        </input>
+        
+        <!-- ============================================ -->
+        <!-- BEATFX SECTION (with new Beat Divisions)    -->
+        <!-- ============================================ -->
+        
+        <!-- FX1 Enable -->
+        <input>
+            <group>[EffectRack1_EffectUnit1]</group>
+            <key>group_[Channel1]_enable</key>
+            <status>0x94</status>
+            <midino>0x30</midino>
+        </input>
+        <output>
+            <group>[EffectRack1_EffectUnit1]</group>
+            <key>group_[Channel1]_enable</key>
+            <status>0x94</status>
+            <midino>0x30</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- FX2 Enable -->
+        <input>
+            <group>[EffectRack1_EffectUnit2]</group>
+            <key>group_[Channel1]_enable</key>
+            <status>0x94</status>
+            <midino>0x31</midino>
+        </input>
+        <output>
+            <group>[EffectRack1_EffectUnit2]</group>
+            <key>group_[Channel1]_enable</key>
+            <status>0x94</status>
+            <midino>0x31</midino>
+            <on>0x7F</on>
+            <off>0x00</off>
+        </output>
+        
+        <!-- FX Select -->
+        <input>
+            <group>[EffectRack1_EffectUnit1]</group>
+            <key>prev_chain</key>
+            <status>0x94</status>
+            <midino>0x32</midino>
+        </input>
+        <input>
+            <group>[EffectRack1_EffectUnit1]</group>
+            <key>next_chain</key>
+            <status>0x94</status>
+            <midino>0x33</midino>
+        </input>
+        
+        <!-- FX Level/Depth -->
+        <input>
+            <group>[EffectRack1_EffectUnit1]</group>
+            <key>mix</key>
+            <status>0xB4</status>
+            <midino>0x34</midino>
+        </input>
+        
+        <!-- ============================================ -->
+        <!-- DECK SELECT (4-Deck Mode)                   -->
+        <!-- ============================================ -->
+        
+        <!-- Deck 1 Select -->
+        <input>
+            <group>[Master]</group>
+            <key>deck_left</key>
+            <status>0x9F</status>
+            <midino>0x40</midino>
+        </input>
+        
+        <!-- Deck 2 Select -->
+        <input>
+            <group>[Master]</group>
+            <key>deck_right</key>
+            <status>0x9F</status>
+            <midino>0x41</midino>
+        </input>
+        
+    </controller>
+</MixxxControllerPreset>

@@ -105,6 +105,40 @@ EffectManifestPointer EchoEffect::getManifest() {
     triplet->setUnitsHint(EffectManifestParameter::UnitsHint::Unknown);
     triplet->setRange(0, 0, 1);
 
+    // Mixxx Upgrades: Pioneer-style BeatFX timing divisions
+    EffectManifestParameterPointer beatSync = pManifest->addParameter();
+    beatSync->setId("beat_sync");
+    beatSync->setName(QObject::tr("Beat Sync"));
+    beatSync->setShortName(QObject::tr("Beat Sync"));
+    beatSync->setDescription(
+            QObject::tr("Enable Pioneer-style BeatFX timing. When on, Time uses "
+                        "musical beat divisions instead of continuous values."));
+    beatSync->setValueScaler(EffectManifestParameter::ValueScaler::Toggle);
+    beatSync->setUnitsHint(EffectManifestParameter::UnitsHint::Unknown);
+    beatSync->setDefaultLinkType(EffectManifestParameter::LinkType::None);
+    beatSync->setRange(0, 0, 1);
+
+    EffectManifestParameterPointer beatDivision = pManifest->addParameter();
+    beatDivision->setId("beat_division");
+    beatDivision->setName(QObject::tr("Beat Division"));
+    beatDivision->setShortName(QObject::tr("Division"));
+    beatDivision->setDescription(
+            QObject::tr("Musical timing division for beat-synced delays. "
+                        "Cycles through: 1/32, 1/16, 1/8, 1/4, 1/2, 1, 2, 4 bars"));
+    beatDivision->setValueScaler(EffectManifestParameter::ValueScaler::Integral);
+    beatDivision->setUnitsHint(EffectManifestParameter::UnitsHint::Unknown);
+    beatDivision->setDefaultLinkType(EffectManifestParameter::LinkType::None);
+    beatDivision->setRange(0, 4, 7);
+    // Mixxx Upgrades: Pioneer-style beat divisions with step labels
+    beatDivision->appendStep(qMakePair(QObject::tr("1/32"), 0));
+    beatDivision->appendStep(qMakePair(QObject::tr("1/16"), 1));
+    beatDivision->appendStep(qMakePair(QObject::tr("1/8"), 2));
+    beatDivision->appendStep(qMakePair(QObject::tr("1/4"), 3));
+    beatDivision->appendStep(qMakePair(QObject::tr("1/2"), 4));
+    beatDivision->appendStep(qMakePair(QObject::tr("1 bar"), 5));
+    beatDivision->appendStep(qMakePair(QObject::tr("2 bars"), 6));
+    beatDivision->appendStep(qMakePair(QObject::tr("4 bars"), 7));
+
     return pManifest;
 }
 
@@ -116,6 +150,10 @@ void EchoEffect::loadEngineEffectParameters(
     m_pPingPongParameter = parameters.value("pingpong_amount");
     m_pQuantizeParameter = parameters.value("quantize");
     m_pTripletParameter = parameters.value("triplet");
+    
+    // Mixxx Upgrades: Pioneer-style BeatFX timing
+    m_pBeatSyncParameter = parameters.value("beat_sync");
+    m_pBeatDivisionsParameter = parameters.value("beat_division");
 }
 
 void EchoEffect::processChannel(
@@ -132,7 +170,24 @@ void EchoEffect::processChannel(
     const auto pingpong_frac = static_cast<CSAMPLE_GAIN>(m_pPingPongParameter->value());
 
     double delay_seconds;
-    if (groupFeatures.beat_length.has_value()) {
+    
+    // Mixxx Upgrades: Pioneer-style BeatFX timing divisions
+    if (m_pBeatSyncParameter && m_pBeatSyncParameter->toBool() && 
+        m_pBeatDivisionsParameter && groupFeatures.beat_length.has_value()) {
+        // Use discrete beat divisions like Pioneer DJ mixers
+        // Map integer index to beat values: 0=1/32, 1=1/16, 2=1/8, 3=1/4, 4=1/2, 5=1, 6=2, 7=4
+        int divisionIndex = static_cast<int>(m_pBeatDivisionsParameter->value());
+        divisionIndex = std::max(0, std::min(divisionIndex, 7));
+        
+        static const double beatValues[] = {0.03125, 0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0};
+        period = beatValues[divisionIndex];
+        
+        if (m_pTripletParameter->toBool()) {
+            period /= 3.0;
+        }
+        
+        delay_seconds = period * groupFeatures.beat_length->seconds;
+    } else if (groupFeatures.beat_length.has_value()) {
         // period is a number of beats
         if (m_pQuantizeParameter->toBool()) {
             period = std::max(roundToFraction(period, 4), 1 / 8.0);

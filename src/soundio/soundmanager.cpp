@@ -89,6 +89,15 @@ SoundManager::SoundManager(UserSettingsPointer pConfig,
     if (!m_config.readFromDisk()) {
         m_config.loadDefaults(this, SoundManagerConfig::ALL);
     }
+
+    // Mixxx Upgrades: Attempt to restore outputs for devices that are now available
+    // This handles the case where a controller with audio interface was unplugged
+    // and is now reconnected
+    const QList<SoundDevicePointer> availableDevices = getDeviceList(m_config.getAPI(), true, true);
+    for (const auto& device : availableDevices) {
+        m_config.restoreDeviceConfig(device->getDeviceId());
+    }
+
     checkConfig();
     // Don't write config to disk, yet -- it may be reset to defaults in case
     // previously configured devices were not found.

@@ -101,6 +101,22 @@ void WEffectParameterNameBase::showNewValue(double newValue) {
         m_parameterUpdated = false;
         return;
     }
+    
+    // Mixxx Upgrades: Show step labels for beat_division parameter
+    if (m_pParameterSlot && 
+        m_pParameterSlot->getManifest() && 
+        m_pParameterSlot->getManifest()->id() == "beat_division") {
+        int idx = static_cast<int>(round(newValue));
+        if (idx < 0) idx = 0;
+        if (idx > 7) idx = 7;
+        static const QString labels[] = {
+            "1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars"
+        };
+        setText(labels[idx]);
+        m_displayNameResetTimer.start();
+        return;
+    }
+    
     int absVal = abs(static_cast<int>(round(newValue)));
     int tenPowDecimals = 1; // omit decimals
     if (absVal < 100) {     // 0-99: round to 2 decimals

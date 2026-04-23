@@ -949,12 +949,12 @@ void Track::setMainCuePosition(mixxx::audio::FramePos position) {
     }
 
     // Store the cue point as main cue
-    CuePointer pMainCue = findCueByType(mixxx::CueType::MainCue);
+    CuePointer pLoadCue = findCueByType(mixxx::CueType::MainCue);
     if (position.isValid()) {
-        if (pMainCue) {
-            pMainCue->setStartPosition(position);
+        if (pLoadCue) {
+            pLoadCue->setStartPosition(position);
         } else {
-            pMainCue = CuePointer(new Cue(
+            pLoadCue = CuePointer(new Cue(
                     mixxx::CueType::MainCue,
                     Cue::kNoHotCue,
                     position,
@@ -963,16 +963,16 @@ void Track::setMainCuePosition(mixxx::audio::FramePos position) {
             // While this method could be called from any thread,
             // associated Cue objects should always live on the
             // same thread as their host, namely this->thread().
-            pMainCue->moveToThread(thread());
-            connect(pMainCue.get(),
+            pLoadCue->moveToThread(thread());
+            connect(pLoadCue.get(),
                     &Cue::updated,
                     this,
                     &Track::slotCueUpdated);
-            m_cuePoints.push_back(pMainCue);
+            m_cuePoints.push_back(pLoadCue);
         }
-    } else if (pMainCue) {
-        disconnect(pMainCue.get(), nullptr, this, nullptr);
-        m_cuePoints.removeOne(pMainCue);
+    } else if (pLoadCue) {
+        disconnect(pLoadCue.get(), nullptr, this, nullptr);
+        m_cuePoints.removeOne(pLoadCue);
     }
 
     markDirtyAndUnlock(&locked);

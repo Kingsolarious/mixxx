@@ -7,9 +7,12 @@
 #include <QMap>
 #include <QMessageBox>
 #include <QSettings>
+#include <QStorageInfo>
 #include <QString>
 #include <QTextCodec>
 #include <QtDebug>
+
+#include <memory>
 
 #include "engine/engine.h"
 #include "library/dao/trackschema.h"
@@ -495,10 +498,25 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     if (!Sandbox::askForAccess(&fileInfo)) {
         return QString();
     }
+
+    // Check device is still available before reading
+    QStorageInfo storage(devicePath);
+    if (!storage.isValid() || !storage.isReady()) {
+        qWarning() << "Rekordbox device removed during read:" << device;
+        return QString();
+    }
+
     std::ifstream ifs(dbPath.toStdString(), std::ifstream::binary);
     kaitai::kstream ks(&ifs);
 
-    rekordbox_pdb_t rekordboxDB = rekordbox_pdb_t(&ks);
+    // Mixxx Upgrades: Parse with exception handling for corrupt PDB files
+    std::unique_ptr<rekordbox_pdb_t> rekordboxDB;
+    try {
+        rekordboxDB = std::make_unique<rekordbox_pdb_t>(&ks);
+    } catch (const std::exception& e) {
+        qWarning() << "Failed to parse rekordbox PDB from" << device << ":" << e.what();
+        return QString();
+    }
 
     // There are other types of tables (eg. COLOR), these are the only ones we are
     // interested at the moment. Perhaps when/if
@@ -531,7 +549,15 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     bool folderOrPlaylistFound = false;
 
     for (int tableOrderIndex = 0; tableOrderIndex < totalTables; tableOrderIndex++) {
-        for (const auto& table : *rekordboxDB.tables()) {
+        // Check device still available during long parsing operations
+        if (tableOrderIndex % 2 == 0) {
+            QStorageInfo checkStorage(devicePath);
+            if (!checkStorage.isValid() || !checkStorage.isReady()) {
+                qWarning() << "Rekordbox device removed during table parsing:" << device;
+                return QString();
+            }
+        }
+        for (const auto& table : *rekordboxDB->tables()) {
             if (table->type() == tableOrder[tableOrderIndex]) {
                 uint16_t lastIndex = table->last_page()->index();
                 rekordbox_pdb_t::page_ref_t* currentRef = table->first_page();

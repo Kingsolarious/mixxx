@@ -13,19 +13,18 @@ Item {
     readonly property string group: slot.group
     property real maxSelectorWidth: 300
 
-    height: 50
+    height: expanded ? 100 : 50
 
     Item {
         id: selector
 
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.bottom: parent.bottom
+        anchors.bottom: expanded ? parametersView.top : parent.bottom
         width: Math.min(root.width, root.maxSelectorWidth)
 
         Skin.ControlButton {
             id: effectEnableButton
-
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -40,7 +39,6 @@ Item {
 
         Skin.ComboBox {
             id: effectSelector
-
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.left: effectEnableButton.right
@@ -58,8 +56,6 @@ Item {
             Connections {
                 function onEffectIdChanged() {
                     const rowCount = effectSelector.model.rowCount();
-                    // TODO: Consider using an additional QHash in the
-                    // model and provide a more efficient lookup method
                     for (let i = 0; i < rowCount; i++) {
                         if (effectSelector.model.get(i).effectId === root.slot.effectId) {
                             effectSelector.currentIndex = i;
@@ -67,14 +63,12 @@ Item {
                         }
                     }
                 }
-
                 target: root.slot
             }
         }
 
         Skin.ControlMiniKnob {
             id: effectMetaKnob
-
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -89,7 +83,6 @@ Item {
 
     ListView {
         id: parametersView
-
         visible: root.expanded
         anchors.leftMargin: 10
         anchors.top: parent.top
@@ -110,64 +103,84 @@ Item {
             required property string controlKey
             required property int type
             property int number: index + 1
-            // TODO: Use null coalescing when we switch to Qt >= 5.15
             property string label: shortName ?? name
             property bool isKnob: type == 0
             property bool isButton: type == 1
+            property bool isDivision: label === "Division"
 
-            width: 50
-            height: 50
+            width: 55
+            height: 80
 
-            EmbeddedText {
-                anchors.fill: parent
-                verticalAlignment: Text.AlignBottom
-                text: parameter.label
-                font.bold: false
+            // Parameter name (top)
+            Text {
+                id: paramLabel
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: {
+                    if (parameter.isDivision) {
+                        // Dynamic label based on value
+                        var v = paramProxy.value;
+                        var idx = Math.round(v);
+                        if (idx < 0) idx = 0;
+                        if (idx > 7) idx = 7;
+                        var labels = ["1/32", "1/16", "1/8", "1/4", "1/2", "1 bar", "2 bars", "4 bars"];
+                        return labels[idx];
+                    }
+                    return parameter.label;
+                }
+                font.pixelSize: 10
+                color: parameter.isDivision ? Theme.effectColor : "#cccccc"
             }
 
+            // Control Proxy for reading value
+            Mixxx.ControlProxy {
+                id: paramProxy
+                group: root.group
+                key: parameter.controlKey
+            }
+
+            // Knob
             Skin.ControlMiniKnob {
                 id: parameterKnob
-
-                width: 30
-                height: 30
-                anchors.centerIn: parent
+                anchors.top: paramLabel.bottom
+                anchors.topMargin: 2
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 35
+                height: 35
                 arcStart: 0
                 group: root.group
                 key: parameter.controlKey
                 color: Theme.effectColor
                 visible: parameter.isKnob
-
-                Mixxx.ControlProxy {
-                    id: parameterLoadedControl
-
-                    property bool loaded: value != 0
-
-                    group: root.group
-                    key: parameter.controlKey + "_loaded"
-                }
             }
 
+            // Static label for non-division knobs
+            Text {
+                anchors.top: parameterKnob.bottom
+                anchors.topMargin: 2
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: parameter.controlKey
+                font.pixelSize: 7
+                color: "#666666"
+                visible: parameter.isKnob && !parameter.isDivision
+            }
+
+            // Button for button parameters
             Skin.ControlButton {
                 id: buttonParameterButton
-
-                height: 22
-                width: parent.width
-                anchors.centerIn: parent
+                height: 35
+                width: parent.width - 4
+                anchors.top: paramLabel.bottom
+                anchors.topMargin: 2
+                anchors.horizontalCenter: parent.horizontalCenter
                 group: root.group
                 key: parameter.controlKey
                 activeColor: Theme.effectColor
                 visible: parameter.isButton
                 toggleable: true
                 text: "ON"
-
-                Mixxx.ControlProxy {
-                    id: buttonParameterLoadedControl
-
-                    property bool loaded: value != 0
-
-                    group: root.group
-                    key: parameter.controlKey + "_loaded"
-                }
             }
         }
 
@@ -178,17 +191,6 @@ Item {
                 to: 1
                 duration: 200
             }
-
-            NumberAnimation {
-                property: "scale"
-                from: 0
-                to: 1
-                duration: 200
-            }
-        }
-
-        Skin.FadeBehavior on opacity {
-            fadeTarget: parametersView
         }
     }
 }

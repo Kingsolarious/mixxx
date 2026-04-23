@@ -15,6 +15,7 @@ const QHash<int, QByteArray> kRoleNames = {
         {QmlEffectManifestParametersModel::DescriptionRole, "description"},
         {QmlEffectManifestParametersModel::TypeRole, "type"},
         {QmlEffectManifestParametersModel::ControlKeyRole, "controlKey"},
+        {QmlEffectManifestParametersModel::StepsRole, "steps"},
 };
 }
 
@@ -86,6 +87,17 @@ QVariant QmlEffectManifestParametersModel::data(const QModelIndex& index, int ro
         return (isButton ? QStringLiteral("button_parameter%1")
                          : QStringLiteral("parameter%1"))
                 .arg(QString::number(keyNumber));
+    }
+    case QmlEffectManifestParametersModel::StepsRole: {
+        // Mixxx Upgrades: Expose step labels to QML
+        QVariantList stepsList;
+        for (const auto& step : pParameter->getSteps()) {
+            QVariantMap stepMap;
+            stepMap["label"] = step.first;
+            stepMap["value"] = step.second;
+            stepsList.append(stepMap);
+        }
+        return stepsList;
     }
     default:
         return QVariant();
