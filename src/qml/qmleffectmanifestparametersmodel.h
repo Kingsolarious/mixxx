@@ -20,6 +20,7 @@ class QmlEffectManifestParametersModel : public QAbstractListModel {
         DescriptionRole,
         TypeRole,
         ControlKeyRole,
+        StepsRole,
     };
     Q_ENUM(Roles)
 
